@@ -179,3 +179,20 @@ html,body{margin:0;background:#000}
   .tk table td:empty{display:none}
   .tk-chips li{font-size:12px}
 }
+
+/* Tien do OCS */
+.tk-ocs{border:1px solid var(--gold)}
+.tk-ocsmoc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tk-ocsm{display:flex;flex-direction:column;gap:4px;padding:10px 12px;border-radius:12px;background:var(--card2);font-size:12px;color:var(--mute)}
+.tk-ocsm b{color:var(--ink);font-size:14px}
+.tk-ocsm.m1{border-left:4px solid #7dd3fc}.tk-ocsm.m2{border-left:4px solid var(--cyan)}.tk-ocsm.m3{border-left:4px solid var(--gold)}
+.k-m3{background:var(--gold)}.k-m2{background:var(--cyan)}.k-m1{background:#7dd3fc}.k-m0{background:#3f3f46}
+.tk-ndbar span.k-m0{color:#fff}
+.tk-ocsbars{display:flex;flex-direction:column;gap:6px}
+.tk-ocslab{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--mute)}
+.tk-ocslab b{color:var(--ink);font-weight:700}.tk-ocslab b.g{color:var(--cyan)}
+.tk-ocstrack{height:8px;border-radius:99px;background:#2a2a2a;overflow:hidden}
+.tk-ocstrack span{display:block;height:100%;background:var(--red);border-radius:99px}
+.tk-ocstrack span.ok{background:var(--cyan)}
+.tk-warn{color:var(--gold);font-size:12px}
+@media(max-width:820px){.tk-ocsmoc{grid-template-columns:minmax(0,1fr)}}

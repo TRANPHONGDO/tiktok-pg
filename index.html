@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#000000">
 <title>TikTok PGs</title>
-<link rel="stylesheet" href="style.css?v=1">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <div class="tk">
@@ -30,6 +30,7 @@
     <button type="button" data-go="nd">Nội dung kênh</button>
     <button type="button" data-go="chat">Chất lượng</button>
     <button type="button" data-go="ds">Danh sách</button>
+    <button type="button" data-go="ocs">TIẾN ĐỘ OCS</button>
   </nav>
 
   <section class="tk-card tk-teamview" id="ket-qua-team" data-tab="tong" hidden>
@@ -95,6 +96,16 @@
     <p class="tk-note">Chỉ đọc chữ và hashtag của video, chưa xem hình và lời nói. Follower lấy từ cột Follower trong file nhân sự; để trống thì kênh lộn xộn sẽ được ghi là cần số follower.</p>
   </section>
 
+  <section class="tk-card tk-ocs" id="tien-do-ocs" data-tab="ocs">
+    <h2>Tiến độ OCS tháng <span id="ocs-thang">—</span></h2>
+    <p class="tk-sum2"><span id="ocs-scope">—</span>: <b id="ocs-tong">—</b> PG, <b class="g" id="ocs-m3">—</b> đạt Mốc 3, <b class="g" id="ocs-m2">—</b> đạt Mốc 2, <b class="g" id="ocs-m1">—</b> đạt Mốc 1, <b class="r" id="ocs-m0">—</b> chưa đạt mốc. Thưởng tạm tính <b class="y" id="ocs-thuong">—</b>. Còn <b id="ocs-con">—</b> ngày là chốt số.</p>
+    <div class="tk-ocsmoc" id="ocs-moc"></div>
+    <p class="tk-note">Theo Chính sách OCS cho PG: đạt đủ cả 3 tiêu chí trong tháng thì đạt mốc, nhận theo mốc cao nhất. Tương tác = (tim + bình luận) ÷ view của video hợp lệ. Ngoài ra cần ít nhất 80% video trong tháng theo định hướng OPPO và follower cuối tháng không thấp hơn đầu tháng. Số chốt lúc 23:59 ngày cuối tháng. Robot cập nhật mỗi sáng.</p>
+    <div class="tk-ndsales" id="ocs-sales"></div>
+    <div class="tk-ndlist" id="ocs-list"></div>
+    <p class="tk-note">Video hợp lệ: robot tính video có chữ hoặc hashtag nói về OPPO, chưa xem hình và lời nói, chưa tách bình luận ảo. PG có nhiều kênh: lấy kênh tiến độ tốt nhất, cần đối chiếu kênh đã đăng ký với chính sách. Số tạm tính để theo dõi, không thay cho số chốt chính thức.</p>
+  </section>
+
   <section class="tk-card" id="nhom-video" data-tab="chat">
     <h2>Chất lượng tất cả video</h2>
     <p class="tk-note">Xếp theo view từng video trong tháng. Video mới đăng chưa tới 2 ngày được để ở nhóm giữa, chờ thêm. Nhận xét viết theo luật cố định, không dùng AI.</p>
@@ -148,6 +159,6 @@
     </ul>
   </details>
 </div>
-<script src="app.js?v=1"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>

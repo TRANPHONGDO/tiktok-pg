@@ -335,7 +335,7 @@ let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() 
 /* thẻ (tab): mỗi lần chỉ hiện một phần trang */
 let TAB = (location.hash || '').slice(1);
 function showTab(t, push) {
-  const ok = ['tong', 'top', 'oppo', 'nd', 'chat', 'ds'];
+  const ok = ['tong', 'top', 'oppo', 'nd', 'chat', 'ds', 'ocs'];
   if (!ok.includes(t)) t = 'tong';
   TAB = t;
   for (const s of document.querySelectorAll('[data-tab]')) s.hidden = s.dataset.tab !== t || (s.id === 'ket-qua-team' && !S.sale);
@@ -398,10 +398,85 @@ async function loadND() {
   NDD = await fetch('data/noi_dung.json?t=' + Date.now(), {cache: 'no-store'}).then((r) => r.ok ? r.json() : null).catch(() => null);
   renderND();
 }
-$('nut-tai-lai').addEventListener('click', () => loadND());
+/* Tiến độ OCS: mốc thưởng theo follower, video hợp lệ, tương tác */
+let OCS = null;
+const vnd = (n) => fNum(n) + 'đ';
+const pc1 = (x) => (x * 100).toFixed(1).replace('.', ',') + '%';
+function ocsBar(lab, val, goal, txt) {
+  const w = el('div', 'tk-ocsbar');
+  const top = el('div', 'tk-ocslab'); top.append(el('span', '', lab), el('b', val >= goal ? 'g' : '', txt)); w.append(top);
+  const t = el('div', 'tk-ocstrack'); const f = el('span', val >= goal ? 'ok' : ''); f.style.width = Math.min(100, goal ? val / goal * 100 : 0) + '%'; t.append(f); w.append(t);
+  return w;
+}
+function renderOCS() {
+  const list = $('ocs-list'), sales = $('ocs-sales'), mocs = $('ocs-moc');
+  if (!list) return;
+  list.replaceChildren(); sales.replaceChildren(); mocs.replaceChildren();
+  if (!OCS) { list.append(el('p', 'tk-note', 'Chưa tải được dữ liệu OCS, thử bấm tải lại.')); return; }
+  const M = OCS.moc, all = OCS.pg, mine = S.sale ? all.filter((r) => r.sale === S.sale) : all;
+  set('ocs-thang', OCS.thang); set('ocs-scope', S.sale ? 'Team ' + S.sale : 'Cả khu vực'); set('ocs-tong', fNum(mine.length));
+  for (let i = 0; i <= 3; i++) set('ocs-m' + i, fNum(mine.filter((r) => r.moc === i).length));
+  set('ocs-thuong', vnd(mine.reduce((a, r) => a + (r.thuong || 0), 0))); set('ocs-con', fNum(OCS.ngay_con_lai));
+  M.forEach((m, i) => { const c = el('div', 'tk-ocsm m' + (i + 1)); c.append(el('b', '', m.ten + ' · ' + vnd(m.thuong) + '/tháng'),
+    el('span', '', 'Follower ≥ ' + fNum(m.follower) + ' · ≥ ' + m.video + ' video hợp lệ · tương tác ≥ ' + Math.round(m.tuong_tac * 100) + '%')); mocs.append(c); });
+  if (!S.sale) {
+    const by = new Map();
+    for (const r of all) { const a = by.get(r.sale) || []; a.push(r); by.set(r.sale, a); }
+    const max = Math.max(1, ...[...by.values()].map((a) => a.length));
+    for (const [s, a] of [...by.entries()].sort((x, y) => y[1].length - x[1].length)) {
+      const line = el('div', 'tk-ndsale');
+      const b = el('button', 'tk-pick', s); b.type = 'button'; b.onclick = () => pickSale(s, false);
+      const wrap = el('div'); const bar = el('div', 'tk-ndbar'); bar.style.width = (a.length / max * 100) + '%';
+      for (const i of [3, 2, 1, 0]) { const n = a.filter((r) => r.moc === i).length; if (n) { const sp = el('span', 'k-m' + i, String(n)); sp.style.flexGrow = n; sp.setAttribute('aria-label', (i ? 'Mốc ' + i : 'Chưa đạt') + ': ' + n); bar.append(sp); } }
+      wrap.append(bar);
+      line.append(b, wrap, el('span', 'tk-tval', a.filter((r) => r.moc).length + '/' + a.length + ' đạt')); sales.append(line);
+    }
+    const leg = el('div', 'tk-ndleg'); for (const [k, t] of [['m3', 'Mốc 3'], ['m2', 'Mốc 2'], ['m1', 'Mốc 1'], ['m0', 'Chưa đạt']]) { const s = el('span'); s.append(el('i', 'k-' + k), document.createTextNode(t)); leg.append(s); }
+    sales.append(leg);
+  }
+  const rows = [...mine].sort((a, b) => b.moc - a.moc || b.tien_do - a.tien_do || a.name.localeCompare(b.name));
+  for (const r of rows) {
+    const line = el('div', 'tk-ndrow tk-ocsrow');
+    const pn = el('div', 'tk-pn'); pn.append(el('b', '', r.name));
+    const sub = el('span');
+    if (r.handle) sub.append(link('https://www.tiktok.com/' + r.handle, r.handle));
+    sub.append(document.createTextNode((r.handle ? ' · ' : '') + r.sale + (r.so_kenh > 1 ? ' · +' + (r.so_kenh - 1) + ' kênh khác' : '')));
+    pn.append(sub);
+    const mid = el('div', 'tk-ocsbars');
+    const go = el('div', 'tk-ndgo');
+    if (r.no_channel) {
+      mid.append(el('div', 'tk-ndcap', 'Chưa khai báo kênh TikTok'));
+      go.append(el('span', 'tk-pill mute', 'Chưa có kênh'), el('span', '', 'Khai báo kênh TikTok để được tính OCS'));
+    } else {
+      const g = r.muc_tieu || {follower: M[2].follower, video: M[2].video, tuong_tac: M[2].tuong_tac};
+      mid.append(
+        ocsBar('Follower', r.follower || 0, g.follower, r.follower == null ? 'chưa lấy được' : fNum(r.follower) + ' / ' + fNum(g.follower)),
+        ocsBar('Video hợp lệ', r.video_hop_le, g.video, r.video_hop_le + ' / ' + g.video + (r.video ? ' (' + Math.round(r.pct_oppo * 100) + '% OPPO)' : '')),
+        ocsBar('Tương tác', r.tuong_tac || 0, g.tuong_tac, r.tuong_tac == null ? 'chưa có' : pc1(r.tuong_tac) + ' / ' + Math.round(g.tuong_tac * 100) + '%'));
+      go.append(el('span', 'tk-pill ' + (r.moc ? 'ok' : 'bad'), r.moc ? 'Đạt Mốc ' + r.moc + ' · ' + vnd(r.thuong) : 'Chưa đạt mốc'));
+      const can = [];
+      if (r.muc_tieu) {
+        const t = r.muc_tieu;
+        if (t.thieu_follower) can.push(fNum(t.thieu_follower) + ' follower');
+        if (t.thieu_video) can.push(t.thieu_video + ' video OPPO');
+        if ((r.tuong_tac || 0) < t.tuong_tac) can.push('tương tác lên ' + Math.round(t.tuong_tac * 100) + '%');
+        if (r.video && r.pct_oppo < OCS.ti_le_oppo) can.push('80% video là OPPO');
+        go.append(el('span', '', can.length ? 'Lên Mốc ' + t.moc + ' cần thêm: ' + can.join(', ') : 'Đủ số Mốc ' + t.moc + ', chờ chốt'));
+      } else go.append(el('span', '', 'Mốc cao nhất, giữ phong độ tới cuối tháng'));
+      if (r.follower_giam) go.append(el('span', 'tk-warn', 'Follower đang thấp hơn đầu tháng (' + fNum(r.follower_dau) + ')'));
+      if (r.loi_doc) go.append(el('span', 'tk-warn', 'Lần này robot chưa đọc được video'));
+    }
+    line.append(pn, mid, go); list.append(line);
+  }
+}
+async function loadOCS() {
+  OCS = await fetch('data/ocs.json?t=' + Date.now(), {cache: 'no-store'}).then((r) => r.ok ? r.json() : null).catch(() => null);
+  renderOCS();
+}
+$('nut-tai-lai').addEventListener('click', () => { loadND(); loadOCS(); });
 const _render = render;
-render = function () { _render(); renderND(); showTab(TAB, false); };
-loadND();
+render = function () { _render(); renderND(); renderOCS(); showTab(TAB, false); };
+loadND(); loadOCS();
 showTab(TAB, false);
 load(false);
 })();
