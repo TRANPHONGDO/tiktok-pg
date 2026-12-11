@@ -205,3 +205,5 @@ html,body{margin:0;background:#000}
 #excel-msg:empty{display:none}
 .tk-khoa{margin-top:10px}
 .tk-khoa[hidden],#nut-excel[hidden]{display:none}
+/* Man hinh rong: hang nut xuong dong de khong nut nao bi khuat */
+@media(min-width:821px){.tk-nav{flex-wrap:wrap}}

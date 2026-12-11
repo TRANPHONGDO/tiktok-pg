@@ -296,7 +296,7 @@ function drawDaily(vmine, total) {
 /* ---------- điều khiển ---------- */
 function pickSale(s, scroll) {
   S.sale = s; try { localStorage.setItem('tk_sale', s); } catch (e) {}
-  $('chon-sale').value = s; if (s) TAB = 'tong'; render();
+  $('chon-sale').value = s; if (s && !['target', 'ocs', 'nd'].includes(TAB)) TAB = 'tong'; render();
   if (scroll && s) $('ket-qua-team').scrollIntoView({behavior: 'smooth', block: 'start'});
 }
 function fillControls() {
@@ -339,7 +339,7 @@ function showTab(t, push) {
   if (!ok.includes(t)) t = 'tong';
   TAB = t;
   for (const s of document.querySelectorAll('[data-tab]')) s.hidden = s.dataset.tab !== t || (s.id === 'ket-qua-team' && !S.sale);
-  for (const b of document.querySelectorAll('.tk-nav button')) b.classList.toggle('on', b.dataset.go === t);
+  for (const b of document.querySelectorAll('.tk-nav button')) { b.classList.toggle('on', b.dataset.go === t); if (push && b.dataset.go === t) b.parentNode.scrollLeft = b.offsetLeft - b.parentNode.offsetLeft - 12; }
   if (push) { history.replaceState(null, '', '#' + t); $('the-trang').scrollIntoView({block: 'start'}); }
   if (t === 'chat' && D) drawDaily(inSale(inMonth(D.rated)), new Date(Date.UTC(+S.month.slice(3), +S.month.slice(0, 2), 0)).getUTCDate());
 }
@@ -484,11 +484,11 @@ function renderTG() {
   const sum = (a) => a.reduce((t, r) => t + r.oppo, 0);
   const pct = (a) => a.length ? (sum(a) / (a.length * M) * 100).toFixed(1).replace('.', ',') + '%' : '—';
   const st = (r) => r.oppo >= M ? 'xong' : !r.oppo ? 'khong' : r.oppo >= TG.can_co ? 'kip' : 'cham';
-  const PILL = {xong: ['ok', 'Đạt target'], kip: ['ok', 'Kịp tiến độ'], cham: ['warn', 'Đang chậm'], khong: ['bad', 'Chưa có video OPPO']};
+  const PILL = {xong: ['ok', 'Đạt mục tiêu'], kip: ['ok', 'Kịp tiến độ'], cham: ['warn', 'Đang chậm'], khong: ['bad', 'Chưa có video OPPO']};
   set('tg-thang', TG.thang); set('tg-scope', S.sale ? 'Team ' + S.sale : 'Cả khu vực');
   set('tg-dat', fNum(sum(mine)) + '/' + fNum(mine.length * M)); set('tg-pct', pct(mine));
   for (const k of ['xong', 'kip', 'cham', 'khong']) set('tg-' + k, fNum(mine.filter((r) => st(r) === k).length));
-  set('tg-muc', fNum(M)); set('tg-can', fNum(Math.ceil(TG.can_co))); set('tg-con', fNum(TG.ngay_con));
+  set('tg-muc', fNum(M)); set('tg-muc2', fNum(M)); set('nut-target', 'MỤC TIÊU ' + fNum(M) + ' VIDEO'); set('tg-can', fNum(Math.ceil(TG.can_co))); set('tg-con', fNum(TG.ngay_con));
   if (!S.sale) {
     const by = new Map();
     for (const r of all) { const a = by.get(r.sale) || []; a.push(r); by.set(r.sale, a); }
