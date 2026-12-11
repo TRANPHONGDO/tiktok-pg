@@ -458,7 +458,7 @@ function renderOCS() {
       if (r.muc_tieu) {
         const t = r.muc_tieu;
         if (t.thieu_follower) can.push(fNum(t.thieu_follower) + ' follower');
-        if (t.thieu_video) can.push(t.thieu_video + ' video có #oppodanang');
+        if (t.thieu_video) can.push(t.thieu_video + ' video hợp lệ');
         if ((r.tuong_tac || 0) < t.tuong_tac) can.push('tương tác lên ' + Math.round(t.tuong_tac * 100) + '%');
         if (r.thieu_tag) can.push('gắn hashtag, ' + r.thieu_tag + ' video OPPO đang thiếu');
         if (r.video && r.pct_oppo < OCS.ti_le_oppo) can.push('80% video là OPPO');
@@ -513,6 +513,8 @@ function renderTG() {
     const go = el('div', 'tk-ndgo'), p = PILL[st(r)], thieu = M - r.oppo;
     go.append(el('span', 'tk-pill ' + p[0], p[1]));
     if (thieu > 0) go.append(el('span', '', 'Còn thiếu ' + thieu + ' video' + (TG.ngay_con ? ', khoảng ' + Math.min(thieu, Math.ceil(thieu / TG.ngay_con * 7)) + ' video mỗi tuần' : '')));
+    if (r.cho_xem) go.append(el('span', 'tk-warn', r.cho_xem + ' video có #oppodanang đang chờ xem nội dung'));
+    if (r.khong_oppo) go.append(el('span', 'tk-warn', r.khong_oppo + ' video có #oppodanang nhưng chưa thấy OPPO trong video'));
     if (r.thieu_tag) go.append(el('span', 'tk-warn', r.thieu_tag + ' video OPPO thiếu #oppodanang, chưa được tính'));
     if (r.khong_chu) go.append(el('span', 'tk-warn', r.khong_chu + ' video không có chữ, chưa được tính'));
     line.append(pn, mid, go); list.append(line);
