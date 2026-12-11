@@ -458,8 +458,9 @@ function renderOCS() {
       if (r.muc_tieu) {
         const t = r.muc_tieu;
         if (t.thieu_follower) can.push(fNum(t.thieu_follower) + ' follower');
-        if (t.thieu_video) can.push(t.thieu_video + ' video OPPO');
+        if (t.thieu_video) can.push(t.thieu_video + ' video có #oppodanang');
         if ((r.tuong_tac || 0) < t.tuong_tac) can.push('tương tác lên ' + Math.round(t.tuong_tac * 100) + '%');
+        if (r.thieu_tag) can.push('gắn hashtag, ' + r.thieu_tag + ' video OPPO đang thiếu');
         if (r.video && r.pct_oppo < OCS.ti_le_oppo) can.push('80% video là OPPO');
         go.append(el('span', '', can.length ? 'Lên Mốc ' + t.moc + ' cần thêm: ' + can.join(', ') : 'Đủ số Mốc ' + t.moc + ', chờ chốt'));
       } else go.append(el('span', '', 'Mốc cao nhất, giữ phong độ tới cuối tháng'));
@@ -484,7 +485,7 @@ function renderTG() {
   const sum = (a) => a.reduce((t, r) => t + r.oppo, 0);
   const pct = (a) => a.length ? (sum(a) / (a.length * M) * 100).toFixed(1).replace('.', ',') + '%' : '—';
   const st = (r) => r.oppo >= M ? 'xong' : !r.oppo ? 'khong' : r.oppo >= TG.can_co ? 'kip' : 'cham';
-  const PILL = {xong: ['ok', 'Đạt mục tiêu'], kip: ['ok', 'Kịp tiến độ'], cham: ['warn', 'Đang chậm'], khong: ['bad', 'Chưa có video OPPO']};
+  const PILL = {xong: ['ok', 'Đạt mục tiêu'], kip: ['ok', 'Kịp tiến độ'], cham: ['warn', 'Đang chậm'], khong: ['bad', 'Chưa có video hợp lệ']};
   set('tg-thang', TG.thang); set('tg-scope', S.sale ? 'Team ' + S.sale : 'Cả khu vực');
   set('tg-dat', fNum(sum(mine)) + '/' + fNum(mine.length * M)); set('tg-pct', pct(mine));
   for (const k of ['xong', 'kip', 'cham', 'khong']) set('tg-' + k, fNum(mine.filter((r) => st(r) === k).length));
@@ -496,7 +497,7 @@ function renderTG() {
       const line = el('div', 'tk-ndsale');
       const b = el('button', 'tk-pick', s); b.type = 'button'; b.onclick = () => pickSale(s, false);
       const n0 = a.filter((r) => !r.oppo).length;
-      line.append(b, ocsBar(a.length + ' PG' + (n0 ? ', ' + n0 + ' chưa có video' : ''), sum(a), a.length * M, sum(a) + '/' + a.length * M), el('span', 'tk-tval', pct(a)));
+      line.append(b, ocsBar(a.length + ' PG' + (n0 ? ', ' + n0 + ' chưa có video hợp lệ' : ''), sum(a), a.length * M, sum(a) + '/' + a.length * M), el('span', 'tk-tval', pct(a)));
       sales.append(line);
     }
   }
@@ -507,11 +508,12 @@ function renderTG() {
     const sub = el('span');
     r.handles.forEach((h, i) => { if (i) sub.append(document.createTextNode(', ')); sub.append(link('https://www.tiktok.com/' + h, h)); });
     sub.append(document.createTextNode((r.handles.length ? ' · ' : '') + r.sale)); pn.append(sub);
-    const mid = el('div'); mid.append(ocsBar('Video OPPO', r.oppo, M, r.oppo + ' / ' + M));
+    const mid = el('div'); mid.append(ocsBar('Video hợp lệ', r.oppo, M, r.oppo + ' / ' + M));
     mid.append(el('div', 'tk-ndcap', 'Tháng ' + TG.thang_truoc.slice(0, 2) + ': ' + r.truoc + ' video OPPO' + (r.cuoi ? ' · gần nhất ' + fDate(r.cuoi).slice(0, 5) : '')));
     const go = el('div', 'tk-ndgo'), p = PILL[st(r)], thieu = M - r.oppo;
     go.append(el('span', 'tk-pill ' + p[0], p[1]));
     if (thieu > 0) go.append(el('span', '', 'Còn thiếu ' + thieu + ' video' + (TG.ngay_con ? ', khoảng ' + Math.min(thieu, Math.ceil(thieu / TG.ngay_con * 7)) + ' video mỗi tuần' : '')));
+    if (r.thieu_tag) go.append(el('span', 'tk-warn', r.thieu_tag + ' video OPPO thiếu #oppodanang, chưa được tính'));
     if (r.khong_chu) go.append(el('span', 'tk-warn', r.khong_chu + ' video không có chữ, chưa được tính'));
     line.append(pn, mid, go); list.append(line);
   }
