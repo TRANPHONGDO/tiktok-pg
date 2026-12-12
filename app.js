@@ -545,7 +545,6 @@ async function loadKhoa() {
   $('nut-excel').hidden = !KHOA;
 }
 $('nut-excel').addEventListener('click', () => {
-  if (XUAT) { XUAT(); return; }
   set('excel-msg', ''); $('o-khoa').hidden = false; $('mk-excel').focus();
 });
 $('huy-khoa').addEventListener('click', () => { $('mk-excel').value = ''; $('o-khoa').hidden = true; set('excel-msg', ''); });
@@ -557,7 +556,7 @@ $('o-khoa').addEventListener('submit', async (e) => {
   let ok = false, loi = false;
   try { ok = await moKhoa(o.value); } catch (err) { loi = true; console.error(err); }
   n.disabled = false; o.value = '';
-  if (ok) { $('o-khoa').hidden = true; XUAT(); }
+  if (ok) { $('o-khoa').hidden = true; try { XUAT(); } finally { XUAT = null; NV = {}; for (const ds of [D && D.channels, TG && TG.pg, OCS && OCS.pg, NDD && NDD.kenh]) for (const r of ds || []) { delete r.ma; delete r.shop; } } }   // xuất xong khóa lại, lần sau hỏi lại mật khẩu
   else { set('excel-msg', loi ? 'Trình duyệt này chưa mở được, thử Chrome hoặc Safari mới.' : 'Mật khẩu chưa đúng.'); o.focus(); }
 });
 loadKhoa();
