@@ -22,6 +22,10 @@ try { S.sale = localStorage.getItem('tk_sale') || ''; } catch (e) {}
 function build(channels, videos, meta) {
   const at = (channels[0] && channels[0].captured_at) || '';
   const today = Date.parse(at.slice(0, 10));
+  // Từ tháng áp luật mới (12/2026): Tổng quan chỉ tính video hợp lệ; vẫn giữ số đã đăng để so
+  const TU = ((meta && meta.hop_le_tu) || '2026-12').replace('-', ''), moi = (m) => mkey(m) >= TU;
+  const dang = {}; for (const v of videos) dang[v.month] = (dang[v.month] || 0) + 1;
+  videos = videos.filter((v) => !moi(v.month) || v.hop_le);
   const months = [...new Set(videos.map((v) => v.month))].sort((a, b) => mkey(a).localeCompare(mkey(b)));
   if (!months.length) months.push(at.slice(5, 7) + '/' + at.slice(0, 4));
   // từng video
@@ -55,7 +59,7 @@ function build(channels, videos, meta) {
     let status, tone = '';
     if (state === 'Chưa có kênh') { status = 'Chưa khai báo kênh TikTok'; tone = 'bad'; }
     else if (state === 'Không tìm thấy') { status = 'TikTok không tìm thấy kênh, kiểm tra lại tên kênh'; tone = 'bad'; }
-    else if (!n) { status = 'Chưa đăng video tháng này'; tone = 'bad'; }
+    else if (!n) { status = moi(month) ? 'Chưa có video hợp lệ tháng này' : 'Chưa đăng video tháng này'; tone = 'bad'; }
     else if (idle !== null && idle >= 5) { status = 'Đã ' + idle + ' ngày chưa đăng'; tone = 'bad'; }
     else if (g.cao) { status = 'Có video trên 1.000 view, giữ cách làm'; tone = 'good'; }
     else if (n >= 3 && g.thap > g.cao + g.giua) status = 'Đa số video dưới 300 view, cần sửa 3 giây đầu';
@@ -65,7 +69,7 @@ function build(channels, videos, meta) {
       shares: found ? sum('shares') : null, inter: found ? inter : null, er: found && views ? inter / views : null,
       followers: c.followers, last_post: c.last_post, note: c.note, ...g, status, tone});
   }
-  return {channels, rated, byCh, months, at, meta};
+  return {channels, rated, byCh, months, at, meta, dang, moi};
 }
 
 const inMonth = (arr) => arr.filter((r) => r.month === S.month);
@@ -92,7 +96,9 @@ let render = function () {
   const capM = Number(D.at.slice(5, 7)), capY = Number(D.at.slice(0, 4)), capD = Number(D.at.slice(8, 10));
 
   set('s-month', S.month); set('s-active', fNum(A.active)); set('s-readable', fNum(A.readable));
-  set('s-videos', fNum(A.videos)); set('s-views', fNum(A.views)); set('s-hot', fNum(gAll.cao));
+  const luatMoi = D.moi(S.month);
+  set('s-videos', fNum(A.videos)); set('s-videos-lb', luatMoi ? ' video hợp lệ' : ' video'); set('s-dang', luatMoi ? ' (trên ' + fNum(D.dang[S.month] || 0) + ' video đã đăng)' : '');
+  set('s-kenh-lb', luatMoi ? ' kênh có video hợp lệ' : ' kênh có đăng'); set('k-videos-lb', luatMoi ? 'Video hợp lệ' : 'Video đã đăng'); set('s-views', fNum(A.views)); set('s-hot', fNum(gAll.cao));
   set('captured', D.at ? D.at.slice(11, 16) + ' ngày ' + fDate(D.at) : '—');
   $('partial').hidden = !(capY === yy && capM === mm && capD < daysTotal);
 
