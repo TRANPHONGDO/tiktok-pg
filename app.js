@@ -98,7 +98,7 @@ let render = function () {
   set('s-month', S.month); set('s-active', fNum(A.active)); set('s-readable', fNum(A.readable));
   const luatMoi = D.moi(S.month);
   set('s-videos', fNum(A.videos)); set('s-videos-lb', luatMoi ? ' video hợp lệ' : ' video'); set('s-dang', luatMoi ? ' (trên ' + fNum(D.dang[S.month] || 0) + ' video đã đăng)' : '');
-  set('s-kenh-lb', luatMoi ? ' kênh có video hợp lệ' : ' kênh có đăng'); set('k-videos-lb', luatMoi ? 'Video hợp lệ' : 'Video đã đăng'); set('s-views', fNum(A.views)); set('s-hot', fNum(gAll.cao));
+  set('s-kenh-lb', luatMoi ? 'kênh có video hợp lệ' : 'kênh có đăng'); set('k-active-lb', luatMoi ? 'Kênh có video hợp lệ' : 'Kênh có đăng'); set('k-videos-lb', luatMoi ? 'Video hợp lệ' : 'Video đã đăng'); set('s-views', fNum(A.views)); set('s-hot', fNum(gAll.cao));
   set('captured', D.at ? D.at.slice(11, 16) + ' ngày ' + fDate(D.at) : '—');
   $('partial').hidden = !(capY === yy && capM === mm && capD < daysTotal);
 
