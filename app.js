@@ -515,6 +515,7 @@ function renderTG() {
     if (thieu > 0) go.append(el('span', '', 'Còn thiếu ' + thieu + ' video' + (TG.ngay_con ? ', khoảng ' + Math.min(thieu, Math.ceil(thieu / TG.ngay_con * 7)) + ' video mỗi tuần' : '')));
     if (r.cho_xem) go.append(el('span', 'tk-warn', r.cho_xem + ' video có #oppodanang đang chờ xem nội dung'));
     if (r.khong_oppo) go.append(el('span', 'tk-warn', r.khong_oppo + ' video có #oppodanang nhưng chưa thấy OPPO trong video'));
+    if (r.trung) go.append(el('span', 'tk-warn', r.trung + ' video đăng trùng, chỉ tính 1 lần'));
     if (r.thieu_tag) go.append(el('span', 'tk-warn', r.thieu_tag + ' video OPPO thiếu #oppodanang, chưa được tính'));
     if (r.khong_chu) go.append(el('span', 'tk-warn', r.khong_chu + ' video không có chữ, chưa được tính'));
     line.append(pn, mid, go); list.append(line);
