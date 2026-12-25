@@ -207,3 +207,12 @@ html,body{margin:0;background:#000}
 .tk-khoa[hidden],#nut-excel[hidden]{display:none}
 /* Man hinh rong: hang nut xuong dong de khong nut nao bi khuat */
 @media(min-width:821px){.tk-nav{flex-wrap:wrap}}
+
+/* Bang hashtag chien dich */
+.tk-vor{border:1px solid var(--gold)}
+.tk-cdngay{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.tk-cdngay button{font:inherit;color:var(--mute);background:#2a2a2a;border:1px solid transparent;border-radius:8px;padding:4px 0;min-height:42px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.25}
+.tk-cdngay small{font-size:11px}.tk-cdngay b{font-size:13px}
+.tk-cdngay .co{background:rgba(255,197,61,.18);color:var(--gold)}.tk-cdngay .ok{background:rgba(37,244,238,.18);color:var(--cyan)}
+.tk-cdngay .on{border-color:var(--ink)}
+.tk-cdngay button:focus-visible{outline:2px solid var(--cyan);outline-offset:1px}

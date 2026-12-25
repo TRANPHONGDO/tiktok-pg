@@ -302,7 +302,7 @@ function drawDaily(vmine, total) {
 /* ---------- điều khiển ---------- */
 function pickSale(s, scroll) {
   S.sale = s; try { localStorage.setItem('tk_sale', s); } catch (e) {}
-  $('chon-sale').value = s; if (s && !['target', 'ocs', 'nd'].includes(TAB)) TAB = 'tong'; render();
+  $('chon-sale').value = s; if (s && !['target', 'ocs', 'nd', 'vor'].includes(TAB)) TAB = 'tong'; render();
   if (scroll && s) $('ket-qua-team').scrollIntoView({behavior: 'smooth', block: 'start'});
 }
 function fillControls() {
@@ -341,7 +341,7 @@ let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() 
 /* thẻ (tab): mỗi lần chỉ hiện một phần trang */
 let TAB = (location.hash || '').slice(1);
 function showTab(t, push) {
-  const ok = ['tong', 'top', 'oppo', 'nd', 'chat', 'ds', 'ocs', 'target'];
+  const ok = ['tong', 'top', 'oppo', 'nd', 'chat', 'ds', 'ocs', 'target', 'vor'];
   if (!ok.includes(t)) t = 'tong';
   TAB = t;
   for (const s of document.querySelectorAll('[data-tab]')) s.hidden = s.dataset.tab !== t || (s.id === 'ket-qua-team' && !S.sale);
@@ -531,7 +531,60 @@ async function loadTG() {
   TG = await fetch('data/target.json?t=' + Date.now(), {cache: 'no-store'}).then((r) => r.ok ? r.json() : null).catch(() => null);
   renderTG();
 }
-$('nut-tai-lai').addEventListener('click', () => { loadND(); loadOCS(); loadTG(); });
+$('nut-tai-lai').addEventListener('click', () => { loadND(); loadOCS(); loadTG(); loadCD(); });
+/* Bảng hashtag chiến dịch (#VOR17): mỗi PG mỗi ngày đủ số video, mỗi video một chủ đề */
+let CD = null, CDN = '';
+const cdNgay = (r, d) => { const v = r.video.filter((x) => x.ngay === d), c = new Set(v.map((x) => x.chu_de).filter(Boolean)); return {v, n: v.length, c: c.size, dat: v.length >= CD.muc && c.size >= CD.muc}; };
+function renderCD() {
+  const list = $('cd-list'), sales = $('cd-sales');
+  if (!list || !sales || !CD) return;
+  list.replaceChildren(); sales.replaceChildren();
+  const M = CD.muc, homNay = CD.doc_luc.slice(0, 10), all = CD.pg, mine = S.sale ? all.filter((r) => r.sale === S.sale) : all;
+  if (!CD.ngay.includes(CDN)) CDN = CD.ngay[CD.ngay.length - (+CD.doc_luc.slice(11, 13) < 20 && CD.ngay.length > 1 ? 2 : 1)];   // robot đọc buổi sáng: mặc định xem trọn ngày hôm qua
+  const o = $('cd-ngay'); o.replaceChildren(...[...CD.ngay].reverse().map((d) => new Option(fDate(d) + (d === homNay ? ' (hôm nay)' : ''), d))); o.value = CDN;
+  const nut = $('nut-vor'); nut.hidden = false; nut.textContent = CD.tag.slice(1);
+  set('cd-tag', CD.tag); set('cd-tag2', CD.tag); set('cd-muc', M); set('cd-muc2', M); set('cd-ngay2', fDay(CDN)); set('cd-scope', S.sale ? 'Team ' + S.sale : 'Cả khu vực');
+  const N = new Map(all.map((r) => [r, cdNgay(r, CDN)])), sum = (a) => a.reduce((t, r) => t + N.get(r).n, 0), dat = (a) => a.filter((r) => N.get(r).dat).length;
+  set('cd-video', fNum(sum(mine)) + '/' + fNum(mine.length * M)); set('cd-dat', fNum(dat(mine)));
+  set('cd-dang', fNum(mine.filter((r) => N.get(r).n && !N.get(r).dat).length)); set('cd-khong', fNum(mine.filter((r) => !N.get(r).n).length));
+  $('cd-chua-het').hidden = CDN !== homNay;
+  if (!S.sale) {
+    const by = new Map();
+    for (const r of all) { const a = by.get(r.sale) || []; a.push(r); by.set(r.sale, a); }
+    for (const [s, a] of [...by.entries()].sort((x, y) => sum(y[1]) / y[1].length - sum(x[1]) / x[1].length)) {
+      const line = el('div', 'tk-ndsale'), b = el('button', 'tk-pick', s); b.type = 'button'; b.onclick = () => pickSale(s, false);
+      line.append(b, ocsBar(a.length + ' PG, ' + a.filter((r) => N.get(r).n).length + ' có đăng', sum(a), a.length * M, sum(a) + '/' + a.length * M), el('span', 'tk-tval', dat(a) + ' đạt'));
+      sales.append(line);
+    }
+  }
+  const ngay7 = CD.ngay.slice(-7);
+  const rows = [...mine].sort((a, b) => N.get(b).dat - N.get(a).dat || N.get(b).n - N.get(a).n || N.get(b).c - N.get(a).c || b.video.length - a.video.length || a.name.localeCompare(b.name, 'vi'));
+  for (const r of rows) {
+    const x = N.get(r), line = el('div', 'tk-ndrow'), pn = el('div', 'tk-pn'), sub = el('span');
+    pn.append(el('b', '', r.name));
+    if (r.handle) sub.append(link('https://www.tiktok.com/' + r.handle, r.handle), document.createTextNode(' · '));
+    sub.append(document.createTextNode(r.sale)); pn.append(sub);
+    const mid = el('div'), hang = el('div', 'tk-cdngay');
+    for (const d of ngay7) {
+      const y = cdNgay(r, d), b = el('button', (y.dat ? 'ok' : y.n ? 'co' : '') + (d === CDN ? ' on' : '')); b.type = 'button';
+      b.append(el('small', '', fDay(d)), el('b', '', y.n + '/' + M)); b.setAttribute('aria-label', 'Ngày ' + fDay(d) + ': ' + y.n + ' video, ' + y.c + ' chủ đề');
+      b.onclick = () => { CDN = d; renderCD(); }; hang.append(b);
+    }
+    const nDat = CD.ngay.filter((d) => cdNgay(r, d).dat).length;
+    mid.append(hang, el('div', 'tk-ndcap', 'Từ ' + fDay(CD.tu) + ': ' + r.video.length + ' video, ' + nDat + ' ngày đạt'));
+    const go = el('div', 'tk-ndgo');
+    go.append(el('span', 'tk-pill ' + (x.dat ? 'ok' : x.n ? 'warn' : 'bad'), x.dat ? 'Đạt' : x.n ? x.n + ' video, ' + x.c + ' chủ đề' : r.handle ? 'Chưa đăng' : 'Chưa có kênh'));
+    x.v.forEach((v, i) => go.append(link(v.link, 'Video ' + (i + 1) + ': ' + (v.chu_de || 'chưa rõ chủ đề') + ' · ' + fNum(v.view) + ' view')));
+    if (x.n && !x.dat) go.append(el('span', 'tk-warn', x.n < M ? 'Còn thiếu ' + (M - x.n) + ' video' : 'Đủ video, còn thiếu ' + (M - x.c) + ' chủ đề'));
+    line.append(pn, mid, go); list.append(line);
+  }
+}
+async function loadCD() {
+  CD = await fetch('data/chien_dich.json?t=' + Date.now(), {cache: 'no-store'}).then((r) => r.ok ? r.json() : null).catch(() => null);
+  $('nut-vor').hidden = !CD;
+  renderCD();
+}
+$('cd-ngay').addEventListener('change', (e) => { CDN = e.target.value; renderCD(); });
 /* Xuất Excel: công cụ nằm trong gói đã mã hóa, có mật khẩu mới mở được */
 let KHOA = null, XUAT = null, NV = {};
 const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
@@ -568,8 +621,8 @@ $('o-khoa').addEventListener('submit', async (e) => {
 });
 loadKhoa();
 const _render = render;
-render = function () { _render(); renderND(); renderOCS(); renderTG(); showTab(TAB, false); };
-loadND(); loadOCS(); loadTG();
+render = function () { _render(); renderND(); renderOCS(); renderTG(); renderCD(); showTab(TAB, false); };
+loadND(); loadOCS(); loadTG(); loadCD();
 showTab(TAB, false);
 load(false);
 })();

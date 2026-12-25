@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#000000">
 <title>TikTok PGs</title>
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 <div class="tk">
@@ -33,6 +33,7 @@
   <nav class="tk-nav" id="the-trang" aria-label="Các phần của trang">
     <button type="button" data-go="tong" class="on">Tổng quan</button>
     <button type="button" data-go="target" id="nut-target">MỤC TIÊU 20 VIDEO</button>
+    <button type="button" data-go="vor" id="nut-vor" hidden>VOR17</button>
     <button type="button" data-go="ocs">TIẾN ĐỘ OCS</button>
     <button type="button" data-go="top">Top PG</button>
     <button type="button" data-go="oppo">Video OPPO</button>
@@ -123,6 +124,16 @@
     <p class="tk-note">Gắn đúng #oppodanang, chữ hoa hay chữ thường đều được. Viết có dấu (#OPPOĐANANG) hoặc viết khác (#vnoppodanang) thì không tính. Robot tự đọc chữ và logo OPPO trên ảnh bìa và caption, không thấy OPPO thì loại. Video đăng trùng chỉ tính bài đăng gần nhất. Clip tải lại của người khác mà không đổi âm thanh, chữ hoặc giọng nói, hay còn ID TikTok của người khác, thì loại. Số tháng 11 vẫn tính theo nội dung OPPO, chưa xét hashtag. Mục tiêu này tách riêng với tiêu chí 8 video hợp lệ của chính sách OCS.</p>
   </section>
 
+  <section class="tk-card tk-vor" id="chien-dich" data-tab="vor">
+    <h2>Theo dõi <span id="cd-tag">#VOR17</span> mỗi ngày</h2>
+    <div class="tk-ctl"><label>Ngày xem<select id="cd-ngay"></select></label></div>
+    <p class="tk-sum2"><span id="cd-scope">—</span>, ngày <b id="cd-ngay2">—</b>: <b class="y" id="cd-video">—</b> video. <b class="g" id="cd-dat">—</b> PG đạt, <b class="y" id="cd-dang">—</b> có đăng nhưng chưa đủ, <b class="r" id="cd-khong">—</b> chưa đăng. <span class="tk-warn" id="cd-chua-het" hidden>Ngày này chưa hết, số có thể còn tăng.</span></p>
+    <p class="tk-note">Mục tiêu: mỗi PG mỗi ngày <b><span id="cd-muc">3</span> video có <span id="cd-tag2">#VOR17</span>, thuộc <span id="cd-muc2">3</span> chủ đề khác nhau</b>. Bấm tên team để xem riêng team, bấm ô ngày để xem ngày đó.</p>
+    <div class="tk-ndsales" id="cd-sales"></div>
+    <div class="tk-ndlist" id="cd-list"></div>
+    <p class="tk-note">Máy đoán chủ đề theo chữ và hashtag trong caption: Camera; Pin, sạc; AI; Hiệu năng, game; Độ bền; Thiết kế, màu sắc; Mở hộp, trên tay; Giá, ưu đãi; So sánh; ColorOS, phần mềm; Ra mắt. Caption không nói rõ thì ghi "chưa rõ chủ đề" và chưa được tính là một chủ đề. Mỗi PG tính 1 kênh như các bảng khác. Video đăng trùng hoặc đăng lại của người khác thì không tính. Bảng này tách riêng với mục tiêu video #oppodanang.</p>
+  </section>
+
   <section class="tk-card" id="nhom-video" data-tab="chat">
     <h2>Chất lượng tất cả video</h2>
     <p class="tk-note">Xếp theo view từng video trong tháng. Video mới đăng chưa tới 2 ngày được để ở nhóm giữa, chờ thêm. Nhận xét viết theo luật cố định, không dùng AI.</p>
@@ -177,6 +188,6 @@
     </ul>
   </details>
 </div>
-<script src="app.js?v=15"></script>
+<script src="app.js?v=16"></script>
 </body>
 </html>
