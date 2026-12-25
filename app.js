@@ -532,18 +532,19 @@ async function loadTG() {
   renderTG();
 }
 $('nut-tai-lai').addEventListener('click', () => { loadND(); loadOCS(); loadTG(); loadCD(); });
-/* Bảng hashtag chiến dịch (#VOR17): mỗi PG mỗi ngày đủ số video, mỗi video một chủ đề */
+/* Bảng hashtag chiến dịch (#VOR17): mỗi PG mỗi ngày đủ số video hợp lệ (đủ hashtag trong CD.can) */
 let CD = null, CDN = '';
-const cdNgay = (r, d) => { const v = r.video.filter((x) => x.ngay === d), c = new Set(v.map((x) => x.chu_de).filter(Boolean)); return {v, n: v.length, c: c.size, dat: v.length >= CD.muc && c.size >= CD.muc}; };
+const cdTong = (r) => r.video.filter((x) => !x.thieu.length).length;
+const cdNgay = (r, d) => { const v = r.video.filter((x) => x.ngay === d), n = v.filter((x) => !x.thieu.length).length; return {v, n, sai: v.length - n, dat: n >= CD.muc}; };
 function renderCD() {
   const list = $('cd-list'), sales = $('cd-sales');
   if (!list || !sales || !CD) return;
   list.replaceChildren(); sales.replaceChildren();
   const M = CD.muc, homNay = CD.doc_luc.slice(0, 10), all = CD.pg, mine = S.sale ? all.filter((r) => r.sale === S.sale) : all;
-  if (!CD.ngay.includes(CDN)) CDN = CD.ngay[CD.ngay.length - (+CD.doc_luc.slice(11, 13) < 20 && CD.ngay.length > 1 ? 2 : 1)];   // robot đọc buổi sáng: mặc định xem trọn ngày hôm qua
+  if (!CD.ngay.includes(CDN)) CDN = CD.ngay[CD.ngay.length - (CD.ngay[CD.ngay.length - 1] === homNay && +CD.doc_luc.slice(11, 13) < 20 && CD.ngay.length > 1 ? 2 : 1)];   // robot đọc buổi sáng: mặc định xem trọn ngày hôm qua
   const o = $('cd-ngay'); o.replaceChildren(...[...CD.ngay].reverse().map((d) => new Option(fDate(d) + (d === homNay ? ' (hôm nay)' : ''), d))); o.value = CDN;
   const nut = $('nut-vor'); nut.hidden = false; nut.textContent = CD.tag.slice(1);
-  set('cd-tag', CD.tag); set('cd-tag2', CD.tag); set('cd-muc', M); set('cd-muc2', M); set('cd-ngay2', fDay(CDN)); set('cd-scope', S.sale ? 'Team ' + S.sale : 'Cả khu vực');
+  set('cd-tag', CD.tag); set('cd-can', CD.can.join(' ')); set('cd-tu', fDay(CD.tu)); set('cd-den', fDay(CD.den)); set('cd-ca-dot', CD.so_ngay * M); set('cd-muc2', M); set('cd-muc', M); set('cd-muc2', M); set('cd-ngay2', fDay(CDN)); set('cd-scope', S.sale ? 'Team ' + S.sale : 'Cả khu vực');
   const N = new Map(all.map((r) => [r, cdNgay(r, CDN)])), sum = (a) => a.reduce((t, r) => t + N.get(r).n, 0), dat = (a) => a.filter((r) => N.get(r).dat).length;
   set('cd-video', fNum(sum(mine)) + '/' + fNum(mine.length * M)); set('cd-dat', fNum(dat(mine)));
   set('cd-dang', fNum(mine.filter((r) => N.get(r).n && !N.get(r).dat).length)); set('cd-khong', fNum(mine.filter((r) => !N.get(r).n).length));
@@ -553,12 +554,12 @@ function renderCD() {
     for (const r of all) { const a = by.get(r.sale) || []; a.push(r); by.set(r.sale, a); }
     for (const [s, a] of [...by.entries()].sort((x, y) => sum(y[1]) / y[1].length - sum(x[1]) / x[1].length)) {
       const line = el('div', 'tk-ndsale'), b = el('button', 'tk-pick', s); b.type = 'button'; b.onclick = () => pickSale(s, false);
-      line.append(b, ocsBar(a.length + ' PG, ' + a.filter((r) => N.get(r).n).length + ' có đăng', sum(a), a.length * M, sum(a) + '/' + a.length * M), el('span', 'tk-tval', dat(a) + ' đạt'));
+      line.append(b, ocsBar(a.length + ' PG, ' + a.filter((r) => N.get(r).n).length + ' có video hợp lệ', sum(a), a.length * M, sum(a) + '/' + a.length * M), el('span', 'tk-tval', dat(a) + ' đạt'));
       sales.append(line);
     }
   }
   const ngay7 = CD.ngay.slice(-7);
-  const rows = [...mine].sort((a, b) => N.get(b).dat - N.get(a).dat || N.get(b).n - N.get(a).n || N.get(b).c - N.get(a).c || b.video.length - a.video.length || a.name.localeCompare(b.name, 'vi'));
+  const rows = [...mine].sort((a, b) => N.get(b).dat - N.get(a).dat || N.get(b).n - N.get(a).n || cdTong(b) - cdTong(a) || N.get(b).sai - N.get(a).sai || b.video.length - a.video.length || a.name.localeCompare(b.name, 'vi'));
   for (const r of rows) {
     const x = N.get(r), line = el('div', 'tk-ndrow'), pn = el('div', 'tk-pn'), sub = el('span');
     pn.append(el('b', '', r.name));
@@ -567,15 +568,17 @@ function renderCD() {
     const mid = el('div'), hang = el('div', 'tk-cdngay');
     for (const d of ngay7) {
       const y = cdNgay(r, d), b = el('button', (y.dat ? 'ok' : y.n ? 'co' : '') + (d === CDN ? ' on' : '')); b.type = 'button';
-      b.append(el('small', '', fDay(d)), el('b', '', y.n + '/' + M)); b.setAttribute('aria-label', 'Ngày ' + fDay(d) + ': ' + y.n + ' video, ' + y.c + ' chủ đề');
+      b.append(el('small', '', fDay(d)), el('b', '', y.n + '/' + M)); b.setAttribute('aria-label', 'Ngày ' + fDay(d) + ': ' + y.n + ' video hợp lệ' + (y.sai ? ', ' + y.sai + ' video thiếu hashtag' : ''));
       b.onclick = () => { CDN = d; renderCD(); }; hang.append(b);
     }
     const nDat = CD.ngay.filter((d) => cdNgay(r, d).dat).length;
-    mid.append(hang, el('div', 'tk-ndcap', 'Từ ' + fDay(CD.tu) + ': ' + r.video.length + ' video, ' + nDat + ' ngày đạt'));
+    mid.append(hang, el('div', 'tk-ndcap', 'Cả đợt: ' + cdTong(r) + '/' + CD.so_ngay * M + ' video hợp lệ, ' + nDat + '/' + CD.so_ngay + ' ngày đạt'));
     const go = el('div', 'tk-ndgo');
-    go.append(el('span', 'tk-pill ' + (x.dat ? 'ok' : x.n ? 'warn' : 'bad'), x.dat ? 'Đạt' : x.n ? x.n + ' video, ' + x.c + ' chủ đề' : r.handle ? 'Chưa đăng' : 'Chưa có kênh'));
-    x.v.forEach((v, i) => go.append(link(v.link, 'Video ' + (i + 1) + ': ' + (v.chu_de || 'chưa rõ chủ đề') + ' · ' + fNum(v.view) + ' view')));
-    if (x.n && !x.dat) go.append(el('span', 'tk-warn', x.n < M ? 'Còn thiếu ' + (M - x.n) + ' video' : 'Đủ video, còn thiếu ' + (M - x.c) + ' chủ đề'));
+    go.append(el('span', 'tk-pill ' + (x.dat ? 'ok' : x.n ? 'warn' : 'bad'), x.dat ? 'Đạt' : x.n ? 'Còn thiếu ' + (M - x.n) + ' video' : x.sai ? 'Chưa có video hợp lệ' : r.handle ? 'Chưa đăng' : 'Chưa có kênh'));
+    x.v.forEach((v, i) => {
+      go.append(link(v.link, 'Video ' + (i + 1) + (v.chu_de ? ': ' + v.chu_de : '') + ' · ' + fNum(v.view) + ' view'));
+      if (v.thieu.length) go.append(el('span', 'tk-warn', 'Video ' + (i + 1) + ' không tính, thiếu ' + v.thieu.join(' ')));
+    });
     line.append(pn, mid, go); list.append(line);
   }
 }
