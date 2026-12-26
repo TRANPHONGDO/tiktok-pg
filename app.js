@@ -531,7 +531,7 @@ async function loadTG() {
   TG = await fetch('data/target.json?t=' + Date.now(), {cache: 'no-store'}).then((r) => r.ok ? r.json() : null).catch(() => null);
   renderTG();
 }
-$('nut-tai-lai').addEventListener('click', () => { loadND(); loadOCS(); loadTG(); loadCD(); });
+$('nut-tai-lai').addEventListener('click', () => { banMoi(); loadND(); loadOCS(); loadTG(); loadCD(); loadKhoa(); });
 /* Bảng hashtag chiến dịch (#VOR17): mỗi PG mỗi ngày đủ số video hợp lệ (đủ hashtag trong CD.can) */
 let CD = null, CDN = '';
 const cdTong = (r) => r.video.filter((x) => !x.thieu.length).length;
@@ -603,11 +603,25 @@ async function moKhoa(mk) {               // sai mật khẩu -> false
   NV = p.nv; eval(p.ma);                  // mã đã kiểm chữ ký bằng khóa của quản lý ở trên
   return true;
 }
+/* Trang mở sẵn từ lâu: nếu web đã có bản app.js mới thì tự tải lại trang, tránh xuất Excel bằng công cụ cũ */
+const BAN = ((document.querySelector('script[src*="app.js?v="]') || {}).src || '').split('?v=')[1] || '';
+async function banMoi() {
+  const t = await fetch('index.html?t=' + Date.now(), {cache: 'no-store'}).then((r) => r.ok ? r.text() : '').catch(() => '');
+  const m = (t.match(/app\.js\?v=(\d+)/) || [])[1];
+  if (!m || !BAN || m === BAN || new URLSearchParams(location.search).get('ban') === m) return false;
+  location.replace(location.pathname + '?ban=' + m + location.hash);
+  return true;
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && $('o-khoa').hidden) banMoi(); });
 async function loadKhoa() {
   KHOA = await fetch('data/xuat_excel.json?t=' + Date.now(), {cache: 'no-store'}).then((r) => r.ok ? r.json() : null).catch(() => null);
   $('nut-excel').hidden = !KHOA;
 }
-$('nut-excel').addEventListener('click', () => {
+$('nut-excel').addEventListener('click', async () => {
+  set('excel-msg', 'Đang lấy bản mới nhất…');
+  if (await banMoi()) return;
+  await Promise.all([loadKhoa(), loadCD()]);
+  if (!KHOA || !CD) { set('excel-msg', 'Mạng chập chờn, chưa lấy đủ số VOR17. Anh bấm lại giúp em.'); $('nut-excel').hidden = false; return; }
   set('excel-msg', ''); $('o-khoa').hidden = false; $('mk-excel').focus();
 });
 $('huy-khoa').addEventListener('click', () => { $('mk-excel').value = ''; $('o-khoa').hidden = true; set('excel-msg', ''); });
